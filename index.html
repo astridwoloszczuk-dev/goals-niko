@@ -173,7 +173,7 @@ function boot() {
     return;
   }
   db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/goals-niko/sw.js');
   loadWeek();
 }
 

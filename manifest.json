@@ -1,7 +1,8 @@
 {
   "name": "Niko's Habits",
   "short_name": "Habits",
-  "start_url": "/",
+  "start_url": "/goals-niko/",
+  "scope": "/goals-niko/",
   "display": "standalone",
   "background_color": "#0d1117",
   "theme_color": "#0d1117",
