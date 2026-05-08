@@ -37,12 +37,18 @@ body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:15px;colo
 .pg.on{display:block}
 
 /* ── Habit Cards ── */
-.habit-card{background:var(--sf);border:1px solid var(--b1);border-radius:12px;padding:12px;margin-bottom:10px}
+.habit-card{background:var(--sf);border:1px solid var(--b1);border-left:3px solid transparent;border-radius:12px;padding:12px;margin-bottom:10px;transition:border-color .2s}
+.habit-card.h-met   {border-left-color:rgba(74,222,128,.7)}
+.habit-card.h-amber {border-left-color:rgba(251,191,36,.7)}
+.habit-card.h-warn  {border-left-color:rgba(251,146,60,.7)}
+.habit-card.h-danger{border-left-color:rgba(248,113,113,.7)}
 .habit-hdr{font-size:13px;font-weight:600;margin-bottom:10px;display:flex;justify-content:space-between;align-items:baseline}
 .habit-hdr .h-left{color:var(--tx)}
 .habit-hdr .h-right{font-size:11px;color:var(--mu);font-weight:400}
-.habit-hdr.alc-alert .h-left,.habit-hdr.alc-alert .h-right{color:var(--rd)}
-.habit-hdr.alc-warn .h-left,.habit-hdr.alc-warn .h-right{color:var(--or)}
+.habit-hdr.h-met    .h-left,.habit-hdr.h-met    .h-right{color:var(--gn)}
+.habit-hdr.h-amber  .h-left,.habit-hdr.h-amber  .h-right{color:var(--ye)}
+.habit-hdr.h-warn   .h-left,.habit-hdr.h-warn   .h-right{color:var(--or)}
+.habit-hdr.h-danger .h-left,.habit-hdr.h-danger .h-right{color:var(--rd)}
 
 /* ── Day cells ── */
 .day-row{display:flex;gap:4px}
@@ -224,31 +230,55 @@ async function loadWeek() {
   renderWeek();
 }
 
+// ── Habit state (for card colour) ────────────────────────────────────────────
+function habitState(h, count) {
+  if (h.isRisk) {
+    return count >= 5 ? 'danger' : count >= 4 ? 'warn' : 'ok';
+  }
+  const today = new Date(); today.setHours(0,0,0,0);
+  const todayIdx = currentDays.findIndex(d => d.getTime() === today.getTime());
+  const remaining = todayIdx >= 0 ? 7 - todayIdx : 0;
+  const needed = h.target - count;
+
+  if (needed <= 0) return 'met';
+  if (remaining <= 0 || needed > remaining) return 'danger';
+
+  if (h.target >= 5) {
+    // Daily habits (protein, meditation): grade on days missed before today
+    const daysBefore = todayIdx >= 0 ? todayIdx : 7;
+    const missed = Math.max(0, daysBefore - count);
+    if (missed >= 4) return 'danger';
+    if (missed >= 2) return 'warn';
+    if (missed === 1) return 'amber';
+    if (needed === remaining) return 'warn'; // must do every remaining day
+    return 'ok';
+  }
+
+  // Cardio / weights: warn when must do every remaining day
+  if (needed === remaining) return 'warn';
+  return 'ok';
+}
+
 // ── Render week grid ──────────────────────────────────────────────────────────
 function renderWeek() {
   const alcCount = currentDays.filter(d => weekData.has(`${fmt(d)}|alcohol`)).length;
-  const alcState = alcCount >= 5 ? 'alert' : alcCount === 4 ? 'warn' : 'ok';
+  const alcCellState = alcCount >= 5 ? 'alert' : alcCount === 4 ? 'warn' : 'ok';
 
   let html = '';
 
   HABITS.forEach(h => {
     const count = currentDays.filter(d => weekData.has(`${fmt(d)}|${h.key}`)).length;
-
-    // Card header
-    let hdrCls = 'habit-hdr';
-    if (h.isRisk && alcState === 'alert') hdrCls += ' alc-alert';
-    else if (h.isRisk && alcState === 'warn') hdrCls += ' alc-warn';
-
+    const state = habitState(h, count);
+    const stateCls = state !== 'ok' ? ` h-${state}` : '';
     const targetStr = h.isRisk ? `≤${h.target}` : `${h.target}×`;
 
-    html += `<div class="habit-card">
-      <div class="${hdrCls}">
+    html += `<div class="habit-card${stateCls}">
+      <div class="habit-hdr${stateCls}">
         <span class="h-left">${h.emoji} ${h.label}</span>
         <span class="h-right">target ${targetStr}, current: ${count}</span>
       </div>
       <div class="day-row">`;
 
-    // Day cells
     currentDays.forEach((d, i) => {
       const date = fmt(d);
       const key = `${date}|${h.key}`;
@@ -258,7 +288,7 @@ function renderWeek() {
       let cls = 'day-cell';
       if (isToday(d)) cls += ' tod';
       if (future)     cls += ' future';
-      if (checked) cls += h.isRisk ? ` alc-${alcState}` : ' chk';
+      if (checked) cls += h.isRisk ? ` alc-${alcCellState}` : ' chk';
 
       const check = checked ? '<span class="day-check">✓</span>' : '';
       html += `<div class="${cls}" data-date="${date}" data-habit="${h.key}">
@@ -273,18 +303,13 @@ function renderWeek() {
   document.getElementById('habit-grid').innerHTML = html;
 }
 
-// ── Cell toggle ───────────────────────────────────────────────────────────────
-document.getElementById('habit-grid').addEventListener('click', async e => {
-  const cell = e.target.closest('.day-cell');
-  if (!cell || cell.classList.contains('future')) return;
-  const { date, habit } = cell.dataset;
-  if (!date || !habit || toggling) return;
-
+// ── Supabase sync ─────────────────────────────────────────────────────────────
+async function syncToggle(date, habit) {
+  if (toggling) return;
   toggling = true;
   const key = `${date}|${habit}`;
   const wasChecked = weekData.has(key);
 
-  // Optimistic UI
   if (wasChecked) weekData.delete(key); else weekData.add(key);
   renderWeek();
 
@@ -298,13 +323,43 @@ document.getElementById('habit-grid').addEventListener('click', async e => {
                  { onConflict: 'user_id,date,habit' });
     }
   } catch (err) {
-    // Revert on failure
     if (wasChecked) weekData.add(key); else weekData.delete(key);
     renderWeek();
     console.error('Sync error:', err);
   }
-
   toggling = false;
+}
+
+// ── Cell interaction: tap = check, hold = uncheck ─────────────────────────────
+const grid = document.getElementById('habit-grid');
+let pressTimer = null;
+let longPressed = false;
+
+grid.addEventListener('pointerdown', e => {
+  const cell = e.target.closest('.day-cell');
+  if (!cell || cell.classList.contains('future')) return;
+  const { date, habit } = cell.dataset;
+  if (!weekData.has(`${date}|${habit}`)) return; // only arm timer for checked cells
+  longPressed = false;
+  pressTimer = setTimeout(async () => {
+    longPressed = true;
+    if (navigator.vibrate) navigator.vibrate(40);
+    await syncToggle(date, habit);
+  }, 500);
+});
+
+['pointerup','pointercancel','pointermove'].forEach(ev =>
+  grid.addEventListener(ev, () => clearTimeout(pressTimer))
+);
+
+grid.addEventListener('click', async e => {
+  if (longPressed) { longPressed = false; return; }
+  const cell = e.target.closest('.day-cell');
+  if (!cell || cell.classList.contains('future')) return;
+  const { date, habit } = cell.dataset;
+  if (!date || !habit) return;
+  if (weekData.has(`${date}|${habit}`)) return; // already checked — ignore tap
+  await syncToggle(date, habit);
 });
 
 // ── Load 6-week trend ─────────────────────────────────────────────────────────
