@@ -179,7 +179,7 @@ const DAY_LABELS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
 // ── State ─────────────────────────────────────────────────────────────────────
-let supabase;
+let db;
 let weekData = new Set(); // "YYYY-MM-DD|habit"
 let currentDays = [];
 let toggling = false;
@@ -192,7 +192,7 @@ function boot() {
       '<div class="msg" style="grid-column:1/-1">⚙️ Not configured<div class="errtxt">Set SUPABASE_URL + SUPABASE_ANON in index.html</div></div>';
     return;
   }
-  supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+  db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
   loadWeek();
 }
@@ -233,7 +233,7 @@ async function loadWeek() {
   document.getElementById('wk-label').textContent =
     `${d0.getDate()}. ${MONTHS[d0.getMonth()]} – ${d6.getDate()}. ${MONTHS[d6.getMonth()]} ${d6.getFullYear()}`;
 
-  const { data, error } = await supabase
+  const { data, error } = await db
     .from('habit_logs')
     .select('date, habit')
     .eq('user_id', USER_ID)
@@ -347,10 +347,10 @@ document.getElementById('habit-grid').addEventListener('click', async e => {
 
   try {
     if (wasChecked) {
-      await supabase.from('habit_logs').delete()
+      await db.from('habit_logs').delete()
         .eq('user_id', USER_ID).eq('date', date).eq('habit', habit);
     } else {
-      await supabase.from('habit_logs')
+      await db.from('habit_logs')
         .upsert({ user_id: USER_ID, date, habit, checked: true },
                  { onConflict: 'user_id,date,habit' });
     }
@@ -384,7 +384,7 @@ async function loadTrend() {
   const from = fmt(weeks[0].start);
   const to   = fmt(weeks[5].end);
 
-  const { data, error } = await supabase
+  const { data, error } = await db
     .from('habit_logs')
     .select('date, habit')
     .eq('user_id', USER_ID)
