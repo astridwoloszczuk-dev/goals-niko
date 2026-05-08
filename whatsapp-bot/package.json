@@ -1,0 +1,14 @@
+{
+  "name": "niko-habit-coach",
+  "version": "1.0.0",
+  "description": "WhatsApp coaching bot for Niko's habit tracker",
+  "main": "coach.js",
+  "scripts": {
+    "start": "node coach.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.36.0",
+    "@supabase/supabase-js": "^2.0.0",
+    "dotenv": "^16.0.0"
+  }
+}
