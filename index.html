@@ -36,64 +36,43 @@ body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:15px;colo
 .pg{display:none;padding:12px 16px}
 .pg.on{display:block}
 
-/* ── Habit Grid ── */
-.grid-wrap{background:var(--sf);border:1px solid var(--b1);border-radius:12px;padding:10px 8px;overflow:hidden}
-.hgrid{
-  display:grid;
-  grid-template-columns:50px repeat(7,1fr) 32px;
-  gap:2px;
-}
+/* ── Habit Cards ── */
+.habit-card{background:var(--sf);border:1px solid var(--b1);border-radius:12px;padding:12px;margin-bottom:10px}
+.habit-hdr{font-size:13px;font-weight:600;margin-bottom:10px;display:flex;justify-content:space-between;align-items:baseline}
+.habit-hdr .h-left{color:var(--tx)}
+.habit-hdr .h-right{font-size:11px;color:var(--mu);font-weight:400}
+.habit-hdr.alc-alert .h-left,.habit-hdr.alc-alert .h-right{color:var(--rd)}
+.habit-hdr.alc-warn .h-left,.habit-hdr.alc-warn .h-right{color:var(--or)}
 
-/* header row cells */
-.gh{height:26px;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--mu);font-weight:600;text-transform:uppercase;letter-spacing:.6px}
-.gh.tod{color:var(--ac);font-weight:700}
-
-/* habit label column */
-.gl{height:42px;display:flex;align-items:center;font-size:11px;color:var(--mu);font-weight:600;text-transform:uppercase;letter-spacing:.4px;padding-right:2px}
-.gl.alc-alert{color:var(--rd)}
-.gl.alc-warn{color:var(--or)}
-
-/* weekly count column */
-.gcount{height:42px;display:flex;align-items:center;justify-content:flex-end;font-size:12px;font-weight:700;color:var(--mu)}
-.gcount.c-good{color:var(--gn)}
-.gcount.c-ok{color:var(--mu)}
-.gcount.c-warn{color:var(--ye)}
-.gcount.c-over{color:var(--or)}
-.gcount.c-bad{color:var(--rd)}
-
-/* ── Cells ── */
-.cell{
-  height:42px;border-radius:6px;border:1px solid var(--b2);background:var(--s2);
-  cursor:pointer;display:flex;align-items:center;justify-content:center;
-  transition:background .12s, border-color .12s;
+/* ── Day cells ── */
+.day-row{display:flex;gap:4px}
+.day-cell{
+  flex:1;border-radius:6px;border:1px solid var(--b2);background:var(--s2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  height:54px;cursor:pointer;gap:4px;
+  transition:background .12s,border-color .12s;
   -webkit-tap-highlight-color:transparent;user-select:none;
-  font-size:14px;font-weight:700;
 }
-.cell.tod{box-shadow:inset 0 0 0 1.5px var(--ac)}
-.cell.future{opacity:.35;cursor:default;pointer-events:none}
+.day-lbl{font-size:9px;color:var(--mu);text-transform:uppercase;letter-spacing:.4px;line-height:1;font-weight:600}
+.day-check{font-size:15px;font-weight:700;line-height:1}
+.day-cell.tod{box-shadow:inset 0 0 0 1.5px var(--ac)}
+.day-cell.future{opacity:.35;cursor:default;pointer-events:none}
 
-/* checked: regular habits */
-.cell.chk{background:rgba(74,222,128,.2);border-color:#4ade80;color:#4ade80}
-.cell.chk::after{content:'✓'}
+/* checked: regular */
+.day-cell.chk{background:rgba(74,222,128,.2);border-color:#4ade80}
+.day-cell.chk .day-lbl{color:#4ade80}
+.day-cell.chk .day-check{color:#4ade80}
 
 /* checked: alcohol */
-.cell.alc-ok{background:rgba(251,191,36,.18);border-color:#fbbf24;color:#fbbf24}
-.cell.alc-ok::after{content:'✓'}
-.cell.alc-warn{background:rgba(251,146,60,.22);border-color:#fb923c;color:#fb923c}
-.cell.alc-warn::after{content:'✓'}
-.cell.alc-alert{background:rgba(248,113,113,.25);border-color:#f87171;color:#f87171}
-.cell.alc-alert::after{content:'✓'}
-
-/* ── Summary ── */
-.summary{margin-top:10px;display:flex;flex-direction:column;gap:5px}
-.s-row{background:var(--sf);border:1px solid var(--b1);border-radius:8px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center}
-.s-label{font-size:12px;color:var(--mu)}
-.s-val{font-size:13px;font-weight:700}
-.s-val.good{color:var(--gn)}
-.s-val.warn{color:var(--ye)}
-.s-val.bad{color:var(--rd)}
-.s-val.over{color:var(--or)}
-.s-val.alert{color:var(--rd)}
+.day-cell.alc-ok{background:rgba(251,191,36,.18);border-color:#fbbf24}
+.day-cell.alc-ok .day-lbl{color:#fbbf24}
+.day-cell.alc-ok .day-check{color:#fbbf24}
+.day-cell.alc-warn{background:rgba(251,146,60,.22);border-color:#fb923c}
+.day-cell.alc-warn .day-lbl{color:#fb923c}
+.day-cell.alc-warn .day-check{color:#fb923c}
+.day-cell.alc-alert{background:rgba(248,113,113,.25);border-color:#f87171}
+.day-cell.alc-alert .day-lbl{color:#f87171}
+.day-cell.alc-alert .day-check{color:#f87171}
 
 /* ── Trend ── */
 .trend-card{background:var(--sf);border:1px solid var(--b1);border-radius:12px;padding:12px;margin-bottom:10px}
@@ -137,12 +116,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:15px;colo
 </div>
 
 <div id="pg-week" class="pg on">
-  <div class="grid-wrap">
-    <div id="habit-grid" class="hgrid">
-      <div class="msg" style="grid-column:1/-1">Loading…</div>
-    </div>
-  </div>
-  <div id="summary" class="summary"></div>
+  <div id="habit-grid"><div class="msg">Loading…</div></div>
 </div>
 
 <div id="pg-trend" class="pg">
@@ -168,14 +142,14 @@ const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
 const USER_ID = 'niko';
 
 const HABITS = [
-  { key: 'alcohol',    label: 'Alcohol',    short: 'Alc', target: 3, isRisk: true },
-  { key: 'cardio',     label: 'Cardio',     short: 'Crd', target: 2 },
-  { key: 'weights',    label: 'Weights',    short: 'Wgt', target: 2 },
-  { key: 'protein',    label: 'Protein',    short: 'Pro', target: 7 },
-  { key: 'meditation', label: 'Meditation', short: 'Med', target: 7 },
+  { key: 'alcohol',    label: 'Alcohol',    emoji: '🍷', target: 3, isRisk: true },
+  { key: 'cardio',     label: 'Cardio',     emoji: '🏃', target: 2 },
+  { key: 'weights',    label: 'Weights',    emoji: '🏋️', target: 2 },
+  { key: 'protein',    label: 'Protein',    emoji: '🥩', target: 7 },
+  { key: 'meditation', label: 'Meditation', emoji: '🧘', target: 7 },
 ];
 
-const DAY_LABELS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+const DAY_LABELS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
 // ── State ─────────────────────────────────────────────────────────────────────
@@ -257,82 +231,51 @@ function renderWeek() {
 
   let html = '';
 
-  // Header row
-  html += '<div class="gh"></div>';
-  DAY_LABELS.forEach((lbl, i) => {
-    html += `<div class="gh${isToday(currentDays[i]) ? ' tod' : ''}">${lbl}</div>`;
-  });
-  html += '<div class="gh">Σ</div>';
-
-  // Habit rows
   HABITS.forEach(h => {
     const count = currentDays.filter(d => weekData.has(`${fmt(d)}|${h.key}`)).length;
 
-    // Label
-    let labelCls = 'gl';
-    if (h.isRisk && alcState === 'alert') labelCls += ' alc-alert';
-    else if (h.isRisk && alcState === 'warn') labelCls += ' alc-warn';
-    html += `<div class="${labelCls}">${h.short}</div>`;
+    // Card header
+    let hdrCls = 'habit-hdr';
+    if (h.isRisk && alcState === 'alert') hdrCls += ' alc-alert';
+    else if (h.isRisk && alcState === 'warn') hdrCls += ' alc-warn';
+
+    const targetStr = h.isRisk ? `≤${h.target}` : `${h.target}×`;
+
+    html += `<div class="habit-card">
+      <div class="${hdrCls}">
+        <span class="h-left">${h.emoji} ${h.label}</span>
+        <span class="h-right">target ${targetStr}, current: ${count}</span>
+      </div>
+      <div class="day-row">`;
 
     // Day cells
-    currentDays.forEach(d => {
+    currentDays.forEach((d, i) => {
       const date = fmt(d);
       const key = `${date}|${h.key}`;
       const checked = weekData.has(key);
       const future = isFuture(d);
 
-      let cls = 'cell';
+      let cls = 'day-cell';
       if (isToday(d)) cls += ' tod';
       if (future)     cls += ' future';
+      if (checked) cls += h.isRisk ? ` alc-${alcState}` : ' chk';
 
-      if (checked) {
-        if (h.isRisk) cls += ` alc-${alcState}`;
-        else          cls += ' chk';
-      }
-
-      html += `<div class="${cls}" data-date="${date}" data-habit="${h.key}"></div>`;
+      const check = checked ? '<span class="day-check">✓</span>' : '';
+      html += `<div class="${cls}" data-date="${date}" data-habit="${h.key}">
+        <span class="day-lbl">${DAY_LABELS[i]}</span>
+        ${check}
+      </div>`;
     });
 
-    // Count
-    let cCls = 'gcount';
-    if (h.isRisk) {
-      cCls += alcState === 'alert' ? ' c-bad' : alcState === 'warn' ? ' c-over' : count <= h.target ? ' c-good' : ' c-ok';
-    } else {
-      cCls += count >= h.target ? ' c-good' : count > 0 ? ' c-warn' : ' c-ok';
-    }
-    html += `<div class="${cCls}">${count}</div>`;
+    html += `</div></div>`;
   });
 
   document.getElementById('habit-grid').innerHTML = html;
-  renderSummary(alcCount, alcState);
-}
-
-// ── Summary cards ─────────────────────────────────────────────────────────────
-function renderSummary(alcCount, alcState) {
-  const html = HABITS.map(h => {
-    const count = currentDays.filter(d => weekData.has(`${fmt(d)}|${h.key}`)).length;
-    let cls, label;
-
-    if (h.isRisk) {
-      cls   = alcState === 'alert' ? 'alert' : alcState === 'warn' ? 'over' : 'good';
-      label = `${count} / ≤${h.target} this week`;
-    } else {
-      cls   = count >= h.target ? 'good' : count >= Math.ceil(h.target / 2) ? 'warn' : count > 0 ? 'warn' : 'bad';
-      label = `${count} / ${h.target} sessions`;
-    }
-
-    return `<div class="s-row">
-      <span class="s-label">${h.label}</span>
-      <span class="s-val ${cls}">${label}</span>
-    </div>`;
-  }).join('');
-
-  document.getElementById('summary').innerHTML = html;
 }
 
 // ── Cell toggle ───────────────────────────────────────────────────────────────
 document.getElementById('habit-grid').addEventListener('click', async e => {
-  const cell = e.target.closest('.cell');
+  const cell = e.target.closest('.day-cell');
   if (!cell || cell.classList.contains('future')) return;
   const { date, habit } = cell.dataset;
   if (!date || !habit || toggling) return;
