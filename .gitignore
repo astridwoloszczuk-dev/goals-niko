@@ -1,0 +1,8 @@
+# This repo is PUBLIC (GitHub Pages). The live .env on James holds the Anthropic
+# key and two Supabase SERVICE keys — never let it become committable.
+.env
+.env.*
+!.env.example
+node_modules/
+.last-run
+coach.log

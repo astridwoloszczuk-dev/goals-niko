@@ -69,17 +69,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:15px;colo
 .day-cell.chk .day-lbl{color:#4ade80}
 .day-cell.chk .day-check{color:#4ade80}
 
-/* checked: alcohol */
-.day-cell.alc-ok{background:rgba(251,191,36,.18);border-color:#fbbf24}
-.day-cell.alc-ok .day-lbl{color:#fbbf24}
-.day-cell.alc-ok .day-check{color:#fbbf24}
-.day-cell.alc-warn{background:rgba(251,146,60,.22);border-color:#fb923c}
-.day-cell.alc-warn .day-lbl{color:#fb923c}
-.day-cell.alc-warn .day-check{color:#fb923c}
-.day-cell.alc-alert{background:rgba(248,113,113,.25);border-color:#f87171}
-.day-cell.alc-alert .day-lbl{color:#f87171}
-.day-cell.alc-alert .day-check{color:#f87171}
-
 /* ── Trend ── */
 .trend-card{background:var(--sf);border:1px solid var(--b1);border-radius:12px;padding:12px;margin-bottom:10px}
 .trend-title{font-size:10px;color:var(--mu);text-transform:uppercase;letter-spacing:1px;font-weight:600;margin-bottom:8px;display:flex;justify-content:space-between}
@@ -148,11 +137,11 @@ const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
 const USER_ID = 'niko';
 
 const HABITS = [
-  { key: 'alcohol',    label: 'Alcohol',    emoji: '🍷', target: 3, isRisk: true },
-  { key: 'cardio',     label: 'Cardio',     emoji: '🏃', target: 2 },
-  { key: 'weights',    label: 'Weights',    emoji: '🏋️', target: 2 },
-  { key: 'protein',    label: 'Protein',    emoji: '🥩', target: 7 },
-  { key: 'meditation', label: 'Meditation', emoji: '🧘', target: 7 },
+  { key: 'alcohol_free', label: 'Alcohol-free', emoji: '🍷', target: 4 },
+  { key: 'cardio',       label: 'Cardio',       emoji: '🏃', target: 2 },
+  { key: 'weights',      label: 'Weights',      emoji: '🏋️', target: 2 },
+  { key: 'sleep',        label: '7.5h+ sleep',  emoji: '😴', target: 5 },
+  { key: 'meditation',   label: 'Meditation',   emoji: '🧘', target: 1 },
 ];
 
 const DAY_LABELS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
@@ -191,8 +180,12 @@ function getWeekDays() {
   });
 }
 
+// Local calendar date. NOT toISOString() — that converts to UTC, and a local
+// midnight in Vienna is 22:00 the PREVIOUS day in UTC, so every tap was stored
+// one day early until this was fixed (3 Sep 2026).
 function fmt(d) {
-  return d.toISOString().slice(0, 10);
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
 function isToday(d) {
@@ -232,9 +225,6 @@ async function loadWeek() {
 
 // ── Habit state (for card colour) ────────────────────────────────────────────
 function habitState(h, count) {
-  if (h.isRisk) {
-    return count >= 5 ? 'danger' : count >= 4 ? 'warn' : 'ok';
-  }
   const today = new Date(); today.setHours(0,0,0,0);
   const todayIdx = currentDays.findIndex(d => d.getTime() === today.getTime());
   const remaining = todayIdx >= 0 ? 7 - todayIdx : 0;
@@ -244,7 +234,7 @@ function habitState(h, count) {
   if (remaining <= 0 || needed > remaining) return 'danger';
 
   if (h.target >= 5) {
-    // Daily habits (protein, meditation): grade on days missed before today
+    // Near-daily habits (sleep): grade on days missed before today
     const daysBefore = todayIdx >= 0 ? todayIdx : 7;
     const missed = Math.max(0, daysBefore - count);
     if (missed >= 4) return 'danger';
@@ -261,16 +251,13 @@ function habitState(h, count) {
 
 // ── Render week grid ──────────────────────────────────────────────────────────
 function renderWeek() {
-  const alcCount = currentDays.filter(d => weekData.has(`${fmt(d)}|alcohol`)).length;
-  const alcCellState = alcCount >= 5 ? 'alert' : alcCount === 4 ? 'warn' : 'ok';
-
   let html = '';
 
   HABITS.forEach(h => {
     const count = currentDays.filter(d => weekData.has(`${fmt(d)}|${h.key}`)).length;
     const state = habitState(h, count);
     const stateCls = state !== 'ok' ? ` h-${state}` : '';
-    const targetStr = h.isRisk ? `≤${h.target}` : `${h.target}×`;
+    const targetStr = `${h.target}×`;
 
     html += `<div class="habit-card${stateCls}">
       <div class="habit-hdr${stateCls}">
@@ -288,7 +275,7 @@ function renderWeek() {
       let cls = 'day-cell';
       if (isToday(d)) cls += ' tod';
       if (future)     cls += ' future';
-      if (checked) cls += h.isRisk ? ` alc-${alcCellState}` : ' chk';
+      if (checked) cls += ' chk';
 
       const check = checked ? '<span class="day-check">✓</span>' : '';
       html += `<div class="${cls}" data-date="${date}" data-habit="${h.key}">
@@ -402,7 +389,7 @@ async function loadTrend() {
 
   HABITS.forEach(h => {
     html += `<div class="trend-card">`;
-    html += `<div class="trend-title"><span>${h.label}</span><span>Target: ${h.isRisk ? '≤' : ''}${h.target}×/wk</span></div>`;
+    html += `<div class="trend-title"><span>${h.label}</span><span>Target: ${h.target}×/wk</span></div>`;
     html += `<div class="trend-bars">`;
 
     weeks.forEach(wk => {
@@ -410,19 +397,10 @@ async function loadTrend() {
         r.habit === h.key && r.date >= fmt(wk.start) && r.date <= fmt(wk.end)
       ).length;
 
-      let state, pct;
-
-      if (h.isRisk) {
-        state = count >= 5 ? 't-missed' : count >= 4 ? 't-partial' : 't-met';
-        pct   = Math.min(1, count / 7);
-      } else {
-        state = count >= h.target ? 't-met' : count > 0 ? 't-partial' : 't-missed';
-        pct   = Math.min(1, count / h.target);
-        if (wk.isCurrent) {
-          // For current partial week: partial if on track to finish
-          if (count < h.target) state = 't-partial';
-        }
-      }
+      let state = count >= h.target ? 't-met' : count > 0 ? 't-partial' : 't-missed';
+      const pct = Math.min(1, count / h.target);
+      // The current week is still in progress — never paint it as missed.
+      if (wk.isCurrent && count < h.target) state = 't-partial';
 
       const fillH = Math.round(pct * 56); // 56px max fill (bar=72px, 8px top+8px bottom reserved)
       const wkLbl = wk.isCurrent

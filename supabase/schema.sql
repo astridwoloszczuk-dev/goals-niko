@@ -4,7 +4,8 @@ CREATE TABLE IF NOT EXISTS habit_logs (
   id          UUID        DEFAULT gen_random_uuid() PRIMARY KEY,
   user_id     TEXT        NOT NULL DEFAULT 'niko',
   date        DATE        NOT NULL,
-  habit       TEXT        NOT NULL CHECK (habit IN ('alcohol','cardio','weights','protein','meditation')),
+  -- 'protein' is retired (history only); see migration-01-habits-2026-09.sql
+  habit       TEXT        NOT NULL CHECK (habit IN ('alcohol_free','cardio','weights','sleep','meditation','protein')),
   checked     BOOLEAN     NOT NULL DEFAULT true,
   created_at  TIMESTAMPTZ DEFAULT NOW(),
   CONSTRAINT habit_logs_unique UNIQUE (user_id, date, habit)
