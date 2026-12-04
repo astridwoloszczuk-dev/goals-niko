@@ -29,11 +29,13 @@ const Anthropic = require('@anthropic-ai/sdk');
 
 // Must stay in step with HABITS in ../index.html.
 const HABITS = [
-  { key: 'alcohol_free', label: 'Alcohol-free days', target: 4 },
-  { key: 'cardio',       label: 'Cardio',            target: 2 },
-  { key: 'weights',      label: 'Weights',           target: 2 },
-  { key: 'sleep',        label: '7.5h+ sleep',       target: 5 },
-  { key: 'meditation',   label: 'Meditation',        target: 1 },
+  { key: 'alcohol_free',  label: 'Alcohol-free days',   target: 3 },
+  { key: 'bed_10pm',      label: 'In bed by 10pm',      target: 3 },
+  { key: 'phone_off_9pm', label: 'Phone off by 9pm',    target: 5 },
+  { key: 'reading',       label: 'Reading 20 min',      target: 3 },
+  { key: 'cardio',        label: 'Cardio',              target: 1 },
+  { key: 'weights',       label: 'Weights',             target: 3 },
+  { key: 'protein',       label: 'Protein target hit',  target: 7 },
 ];
 
 const habitSupa  = createClient(

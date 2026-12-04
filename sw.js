@@ -1,7 +1,7 @@
 // Paths are RELATIVE to this file. They used to be '/index.html' etc, which on
 // GitHub Pages resolves to the org root, not /goals-niko/ - so addAll() rejected
 // and the SW never finished installing. Fixed 3 Sep 2026.
-const CACHE = 'habits-v2';
+const CACHE = 'habits-v3';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', e => {

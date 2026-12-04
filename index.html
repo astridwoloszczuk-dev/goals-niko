@@ -137,11 +137,15 @@ const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
 const USER_ID = 'niko';
 
 const HABITS = [
-  { key: 'alcohol_free', label: 'Alcohol-free', emoji: '🍷', target: 4 },
-  { key: 'cardio',       label: 'Cardio',       emoji: '🏃', target: 2 },
-  { key: 'weights',      label: 'Weights',      emoji: '🏋️', target: 2 },
-  { key: 'sleep',        label: '7.5h+ sleep',  emoji: '😴', target: 5 },
-  { key: 'meditation',   label: 'Meditation',   emoji: '🧘', target: 1 },
+  // Niko's list of 2 Dec 2026, in his order. 'sleep' and 'meditation' left the
+  // app; their rows stay in habit_logs as history. Keep in step with coach.js.
+  { key: 'alcohol_free',  label: 'Alcohol Free',   emoji: '🍷', target: 3 },
+  { key: 'bed_10pm',      label: 'Bed 10pm',       emoji: '🛏️', target: 3 },
+  { key: 'phone_off_9pm', label: 'Phone off 9pm',  emoji: '📵', target: 5 },
+  { key: 'reading',       label: 'Reading 20 min', emoji: '📖', target: 3 },
+  { key: 'cardio',        label: 'Cardio',         emoji: '🏃', target: 1 },
+  { key: 'weights',       label: 'Weights',        emoji: '🏋️', target: 3 },
+  { key: 'protein',       label: 'Protein',        emoji: '🥩', target: 7 },
 ];
 
 const DAY_LABELS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
@@ -234,7 +238,7 @@ function habitState(h, count) {
   if (remaining <= 0 || needed > remaining) return 'danger';
 
   if (h.target >= 5) {
-    // Near-daily habits (sleep): grade on days missed before today
+    // Near-daily habits (phone off, protein): grade on days missed before today
     const daysBefore = todayIdx >= 0 ? todayIdx : 7;
     const missed = Math.max(0, daysBefore - count);
     if (missed >= 4) return 'danger';
